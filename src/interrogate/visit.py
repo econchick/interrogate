@@ -113,8 +113,9 @@ class CoverageVisitor(ast.NodeVisitor):
         """Is node a nested func/method of another func/method."""
         if parent is None:
             return False
+        func_types = ("FunctionDef", "AsyncFunctionDef")
         # is it a nested function?
-        if parent.node_type == "FunctionDef" and node_type == "FunctionDef":
+        if parent.node_type in func_types and node_type in func_types:
             return True
         return False
 
