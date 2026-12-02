@@ -191,3 +191,18 @@ def test_incompatible_options_badge_style(runner):
         "with the `-g/--generate-badge option."
     )
     assert exp_error in result.output
+
+
+def test_output_creates_parent_directories(runner, tmp_path):
+    """Create missing parent directories for the `-o/--output` file."""
+    output_file = tmp_path / "build" / "coverage" / "docstring_coverage.log"
+    assert not output_file.parent.exists()
+
+    result = runner.invoke(
+        cli.main,
+        ["-f", "0", "-o", str(output_file), SAMPLE_DIR],
+    )
+
+    assert 0 == result.exit_code
+    assert output_file.is_file()
+    assert "RESULT: PASSED" in output_file.read_text()

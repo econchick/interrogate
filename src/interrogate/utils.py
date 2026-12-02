@@ -57,6 +57,10 @@ def smart_open(
     :type fmode: ``str`` or ``None``
     """
     if filename and filename != "-":
+        if any(mode in fmode for mode in ("w", "a", "x", "+")):
+            dirname = os.path.dirname(filename)
+            if dirname:
+                os.makedirs(dirname, exist_ok=True)
         fh = open(filename, fmode)
     else:
         fh = sys.stdout
