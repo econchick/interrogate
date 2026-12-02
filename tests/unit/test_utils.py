@@ -50,6 +50,29 @@ def test_smart_open(filename, mocker):
         assert act_ret == sys.stdout
 
 
+def test_smart_open_creates_parent_dirs(tmp_path):
+    """Create missing parent directories when opening a file for writing."""
+    out_file = tmp_path / "nested" / "dir" / "output.log"
+    assert not out_file.parent.exists()
+
+    with utils.smart_open(str(out_file), fmode="w") as fh:
+        fh.write("coverage report\n")
+
+    assert out_file.is_file()
+    assert "coverage report\n" == out_file.read_text()
+
+
+def test_smart_open_read_does_not_create_parent_dirs(tmp_path):
+    """Do not create missing parent directories when opening for reading."""
+    missing_file = tmp_path / "missing" / "dir" / "input.txt"
+
+    with pytest.raises(FileNotFoundError):
+        with utils.smart_open(str(missing_file), fmode="r"):
+            pass
+
+    assert not missing_file.parent.exists()
+
+
 @pytest.mark.skipif(IS_WINDOWS, reason="unix-only tests")
 @pytest.mark.parametrize(
     "files,side_effect,expected",
