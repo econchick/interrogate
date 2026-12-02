@@ -59,6 +59,43 @@ def test_save_badge_windows(mocker):
     m.assert_called_once_with(output, "w")
 
 
+def test_save_badge_png_strips_text_rendering(tmp_path, mocker, monkeypatch):
+    """Strip text-rendering attribute from temporary SVG when saving PNG."""
+    written_svgs = []
+
+    def fake_svg2png(url, write_to, scale):
+        """Capture temporary SVG contents passed to svg2png."""
+        with open(url) as f:
+            written_svgs.append(f.read())
+
+    mock_cairosvg = mocker.Mock()
+    mock_cairosvg.svg2png.side_effect = fake_svg2png
+    monkeypatch.setattr(badge_gen, "cairosvg", mock_cairosvg)
+
+    svg_badge = badge_gen.get_badge(99.9, "#4c1", style="flat")
+    assert 'text-rendering="geometricPrecision"' in svg_badge
+
+    out_png = tmp_path / "badge.png"
+    actual = badge_gen.save_badge(svg_badge, str(out_png), output_format="png")
+
+    assert str(out_png) == actual
+    assert 1 == len(written_svgs)
+    assert 'text-rendering="geometricPrecision"' not in written_svgs[0]
+    mock_cairosvg.svg2png.assert_called_once()
+
+
+def test_save_badge_svg_keeps_text_rendering(tmp_path):
+    """Preserve text-rendering attribute when saving an SVG badge."""
+    svg_badge = badge_gen.get_badge(99.9, "#4c1", style="flat")
+    assert 'text-rendering="geometricPrecision"' in svg_badge
+
+    out_svg = tmp_path / "badge.svg"
+    actual = badge_gen.save_badge(svg_badge, str(out_svg), output_format="svg")
+
+    assert str(out_svg) == actual
+    assert 'text-rendering="geometricPrecision"' in out_svg.read_text()
+
+
 def test_save_badge_no_cairo(monkeypatch):
     """PNG can't be generated without extra dependencies installed."""
     monkeypatch.setattr("interrogate.badge_gen.cairosvg", None)

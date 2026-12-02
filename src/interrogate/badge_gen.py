@@ -108,6 +108,12 @@ def save_badge(
             "file was not found. Please install `interrogate[png]`."
         )
 
+    # Workaround for CairoSVG rendering broken text on Linux when
+    # text-rendering="geometricPrecision" is present in the SVG.
+    badge = badge.replace(' text-rendering="geometricPrecision"', "").replace(
+        'text-rendering="geometricPrecision"', ""
+    )
+
     # need to write the badge as an svg first in order to convert it to
     # another format
     tmp_output_file = f"{os.path.splitext(output)[0]}.tmp.svg"
