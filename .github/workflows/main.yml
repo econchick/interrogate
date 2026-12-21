@@ -64,10 +64,11 @@ jobs:
         if: matrix.python-version == '3.11'
 
       - name: Upload coverage data
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v6
         with:
-          name: coverage-data
+          name: coverage-data-${{ matrix.python-version }}
           path: ".coverage.*"
+          include-hidden-files: true
           if-no-files-found: ignore
 
   coverage:
@@ -85,9 +86,10 @@ jobs:
       - run: python -Im pip install --upgrade coverage[toml]
 
       - name: Download coverage data
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v7
         with:
-          name: coverage-data
+          pattern: coverage-data-*
+          merge-multiple: true
 
       - name: "Combine coverage and fail if it's <98%."
         run: |
@@ -100,7 +102,7 @@ jobs:
           # Report again and fail if under 98%.
           python -Im coverage report --fail-under=98
       - name: Upload HTML report if check failed.
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v6
         with:
           name: html-report
           path: htmlcov
@@ -115,7 +117,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: hynek/build-and-inspect-python-package@v1
+      - uses: hynek/build-and-inspect-python-package@v2
 
   install-dev:
     name: "Verify Dev Env on ${{ matrix.os }}"
